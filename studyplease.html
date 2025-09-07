@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Daily Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Base Styles & New Vibrant Color Palette --- */
+        :root {
+            --bg-color: #f0f2f5;
+            --main-text: #1d2129;
+            --light-text: #606770;
+            --border-color: #ccd0d5;
+            --card-bg: #ffffff;
+            --shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.1);
+            --shadow-lifted: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --radius: 12px;
+            --accent-blue: #1877f2;
+
+            /* Vibrant Subject Colors */
+            --math-color: #ff5252;      /* Vivid Red */
+            --physics-color: #448aff;    /* Bright Blue */
+            --chemistry-color: #00e676; /* Neon Green */
+            --biology-color: #ffc400;    /* Sunny Yellow */
+            --english-color: #7c4dff;    /* Deep Purple */
+            --dzongkha-color: #ff4081;   /* Hot Pink */
+
+            /* New Activity Colors */
+            --habit-color: #17a2b8;      /* Teal */
+            --hw-color: #6610f2;          /* Indigo */
+            --chores-color: #fd7e14;     /* Orange */
+            --bath-color: #20c997;       /* Sea Green */
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--main-text);
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #app {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* --- Header & New Exam Countdown --- */
+        .planner-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 0.5rem;
+            gap: 1rem;
+        }
+
+        .week-info h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .exam-countdown {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--card-bg);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .exam-countdown label {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        #exam-date {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.25rem;
+        }
+
+        #countdown-display {
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-size: 1rem;
+        }
+
+        .week-navigation {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .week-nav-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--shadow);
+            font-weight: 600;
+        }
+
+        .week-nav-btn:hover {
+            background-color: #e9ebee;
+            box-shadow: var(--shadow-lifted);
+        }
+
+        /* --- Subject & Activity Palette --- */
+        .subject-palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .subject-block {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: white;
+            text-align: center;
+            font-weight: 600;
+            cursor: grab;
+            transition: transform 0.2s, box-shadow 0.2s;
+            user-select: none;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .subject-block:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+        }
+
+        /* --- Weekly Calendar --- */
+        .weekly-calendar {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1rem;
+            min-height: 500px;
+        }
+
+        .day-column {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            transition: background-color 0.3s;
+        }
+
+        .day-column.drag-over {
+            background-color: #e6f2ff; /* Light accent blue tint */
+        }
+
+        .day-header {
+            padding: 0.75rem;
+            text-align: center;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+        
+        .day-header span {
+            font-weight: 400;
+            color: var(--light-text);
+            font-size: 0.8em;
+        }
+
+        .day-tasks {
+            flex-grow: 1;
+            padding: 0.75rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        /* --- Task Block in Calendar --- */
+        .task-block {
+            padding: 0.75rem;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: grab;
+            transition: opacity 0.2s, box-shadow 0.2s;
+            word-wrap: break-word;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .task-block:active { cursor: grabbing; }
+        .task-block.dragging { opacity: 0.5; box-shadow: var(--shadow-lifted); }
+
+        /* Color Assignments */
+        [data-subject="Mathematics"] { background-color: var(--math-color); }
+        [data-subject="Physics"] { background-color: var(--physics-color); }
+        [data-subject="Chemistry"] { background-color: var(--chemistry-color); }
+        [data-subject="Biology"] { background-color: var(--biology-color); }
+        [data-subject="English"] { background-color: var(--english-color); }
+        [data-subject="Dzongkha"] { background-color: var(--dzongkha-color); }
+        [data-activity-type="Habit"] { background-color: var(--habit-color); }
+        [data-activity-type="HW"] { background-color: var(--hw-color); }
+        [data-activity-type="Chores"] { background-color: var(--chores-color); }
+        [data-activity-type="Bath"] { background-color: var(--bath-color); }
+        .activity-block { background-color: #6c757d; } /* Default grey for palette */
+
+
+        /* --- Modal for Context Menu --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+            z-index: 1000;
+        }
+        .modal-overlay.visible { opacity: 1; visibility: visible; }
+
+        .modal-content {
+            background-color: var(--card-bg); padding: 2rem; border-radius: var(--radius);
+            box-shadow: var(--shadow-lifted); width: 90%; max-width: 400px;
+            transform: scale(0.9); transition: transform 0.3s;
+        }
+        .modal-overlay.visible .modal-content { transform: scale(1); }
+        .modal-content h2 { margin-bottom: 1rem; font-size: 1.25rem; }
+        
+        .modal-form-group { margin-bottom: 1rem; }
+        .modal-form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        .modal-form-group textarea, .modal-form-group select {
+            width: 100%; padding: 0.75rem; border: 1px solid var(--border-color);
+            border-radius: 8px; font-size: 1rem; font-family: 'Poppins', sans-serif;
+        }
+        
+        .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .modal-btn { padding: 0.75rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        .modal-btn:hover { opacity: 0.85; }
+        
+        #save-task-btn { background-color: var(--accent-blue); color: white; }
+        #duplicate-task-btn { background-color: #f0ad4e; color: white; }
+        #delete-task-btn { background-color: #d9534f; color: white; }
+        #close-modal-btn { background-color: #ecf0f1; color: var(--main-text); }
+
+        /* --- Toast --- */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background-color: rgba(29, 33, 41, 0.95); color: white; padding: 1rem 1.5rem;
+            border-radius: 8px; z-index: 2000; opacity: 0; visibility: hidden;
+            transition: all 0.3s;
+        }
+        .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, -10px); }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            #app { padding: 0.5rem; }
+            .planner-header { flex-direction: column; align-items: stretch; }
+            .week-info h1 { font-size: 1.2rem; text-align: center; }
+            .weekly-calendar { display: flex; flex-direction: column; }
+            .day-column { min-height: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <header class="planner-header">
+            <div class="week-info">
+                <h1 id="week-range-display"></h1>
+            </div>
+            <div class="exam-countdown">
+                <label for="exam-date">Exam Date:</label>
+                <input type="date" id="exam-date">
+                <p id="countdown-display"></p>
+            </div>
+            <div class="week-navigation">
+                <button id="prev-week-btn" class="week-nav-btn">&lt; Prev</button>
+                <button id="next-week-btn" class="week-nav-btn">Next &gt;</button>
+            </div>
+        </header>
+
+        <section class="subject-palette">
+            <div class="subject-block" data-subject="Mathematics" draggable="true">Mathematics</div>
+            <div class="subject-block" data-subject="Physics" draggable="true">Physics</div>
+            <div class="subject-block" data-subject="Chemistry" draggable="true">Chemistry</div>
+            <div class="subject-block" data-subject="Biology" draggable="true">Biology</div>
+            <div class="subject-block" data-subject="English" draggable="true">English</div>
+            <div class="subject-block" data-subject="Dzongkha" draggable="true">Dzongkha</div>
+            <div class="subject-block activity-block" data-subject="Activity" draggable="true">Activity</div>
+        </section>
+
+        <main class="weekly-calendar" id="weekly-calendar"></main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal-content">
+            <h2 id="modal-title">Edit Task</h2>
+            <div id="activity-type-selector" class="modal-form-group" style="display: none;">
+                <label for="activity-type">Activity Type</label>
+                <select id="activity-type">
+                    <option value="Habit">Habit</option>
+                    <option value="HW">Homework</option>
+                    <option value="Chores">Chores</option>
+                    <option value="Bath">Bath</option>
+                </select>
+            </div>
+            <div class="modal-form-group">
+                <label for="task-edit-input">Details</label>
+                <textarea id="task-edit-input" rows="4" placeholder="Enter task details..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button id="save-task-btn" class="modal-btn">Save</button>
+                <button id="duplicate-task-btn" class="modal-btn">Duplicate</button>
+                <button id="delete-task-btn" class="modal-btn">Delete</button>
+                <button id="close-modal-btn" class="modal-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast-notification" class="toast"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- STATE & CONFIG ---
+            let currentDate = new Date('2025-09-08T00:00:00'); // Start from Sep 8, 2025
+            let db;
+            let draggedItem = null;
+            let longPressTimer;
+            const EXAM_DATE_KEY = 'studentPlannerExamDate';
+            
+            // --- DOM ELEMENTS ---
+            const calendar = document.getElementById('weekly-calendar');
+            const weekRangeDisplay = document.getElementById('week-range-display');
+            const prevWeekBtn = document.getElementById('prev-week-btn');
+            const nextWeekBtn = document.getElementById('next-week-btn');
+            const subjectBlocks = document.querySelectorAll('.subject-block');
+            const examDateInput = document.getElementById('exam-date');
+            const countdownDisplay = document.getElementById('countdown-display');
+
+            // Modal elements
+            const taskModal = document.getElementById('task-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const activityTypeSelector = document.getElementById('activity-type-selector');
+            const activityTypeDropdown = document.getElementById('activity-type');
+            const taskEditInput = document.getElementById('task-edit-input');
+            const saveTaskBtn = document.getElementById('save-task-btn');
+            const duplicateTaskBtn = document.getElementById('duplicate-task-btn');
+            const deleteTaskBtn = document.getElementById('delete-task-btn');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const toast = document.getElementById('toast-notification');
+
+            // --- DATABASE LOGIC (IndexedDB) ---
+            function initDB() {
+                const request = indexedDB.open('StudentPlannerDB_v2', 1);
+
+                request.onerror = (e) => console.error("DB error:", e.target.errorCode);
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    renderWeek(currentDate);
+                    initExamCountdown();
+                };
+
+                request.onupgradeneeded = (e) => {
+                    let db = e.target.result;
+                    if (!db.objectStoreNames.contains('tasks')) {
+                        const store = db.createObjectStore('tasks', { keyPath: 'id' });
+                        store.createIndex('weekId', 'weekId', { unique: false });
+                    }
+                };
+            }
+
+            // --- DATE & WEEK UTILITIES ---
+            function getWeekId(d) {
+                const date = new Date(d.getTime());
+                date.setHours(0, 0, 0, 0);
+                date.setDate(date.getDate() + 3 - (date.getDay() + 6) % 7);
+                const week1 = new Date(date.getFullYear(), 0, 4);
+                return date.getFullYear() + '-' + (1 + Math.round(((date.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7));
+            }
+
+            function getStartOfWeek(d) {
+                const date = new Date(d);
+                const day = date.getDay();
+                const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+                return new Date(date.setDate(diff));
+            }
+
+            // --- RENDERING LOGIC ---
+            function renderWeek(date) {
+                calendar.innerHTML = '';
+                const startOfWeek = getStartOfWeek(date);
+                const endOfWeek = new Date(startOfWeek);
+                endOfWeek.setDate(startOfWeek.getDate() + 6);
+                
+                const options = { month: 'long', day: 'numeric' };
+                weekRangeDisplay.textContent = `${startOfWeek.toLocaleDateString('en-US', options)} - ${endOfWeek.toLocaleDateString('en-US', options)}, ${startOfWeek.getFullYear()}`;
+
+                const weekId = getWeekId(date);
+                getTasksForWeek(weekId).then(tasks => {
+                    const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                    for (let i = 0; i < 7; i++) {
+                        const dayDate = new Date(startOfWeek);
+                        dayDate.setDate(startOfWeek.getDate() + i);
+                        
+                        const dayColumn = document.createElement('div');
+                        dayColumn.className = 'day-column';
+                        dayColumn.dataset.day = daysOfWeek[i];
+
+                        const dayHeader = document.createElement('div');
+                        dayHeader.className = 'day-header';
+                        dayHeader.innerHTML = `${daysOfWeek[i]} <span>${dayDate.getDate()}</span>`;
+                        
+                        const dayTasks = document.createElement('div');
+                        dayTasks.className = 'day-tasks';
+
+                        const tasksForDay = tasks.filter(task => task.dayOfWeek === daysOfWeek[i]);
+                        tasksForDay.forEach(task => {
+                            const taskElement = createTaskElement(task);
+                            dayTasks.appendChild(taskElement);
+                        });
+
+                        dayColumn.appendChild(dayHeader);
+                        dayColumn.appendChild(dayTasks);
+                        calendar.appendChild(dayColumn);
+                    }
+                     addDropListenersToDays();
+                });
+            }
+
+            function createTaskElement(taskData) {
+                const taskEl = document.createElement('div');
+                taskEl.className = 'task-block';
+                taskEl.dataset.id = taskData.id;
+                taskEl.draggable = true;
+                
+                if (taskData.isActivity) {
+                    taskEl.dataset.activityType = taskData.activityType;
+                    taskEl.dataset.subject = 'Activity'; // for consistency
+                    const prefix = `[${taskData.activityType}] `;
+                    taskEl.textContent = taskData.taskText ? prefix + taskData.taskText : prefix.trim();
+                } else {
+                    taskEl.dataset.subject = taskData.subject;
+                    taskEl.textContent = taskData.taskText || taskData.subject;
+                }
+
+                addTaskInteractionListeners(taskEl);
+                return taskEl;
+            }
+
+            // --- DRAG & DROP LOGIC (Unified Mouse & Touch) ---
+            function addDragListenersToSubjects() {
+                subjectBlocks.forEach(block => {
+                    block.addEventListener('dragstart', handleDragStart);
+                    block.addEventListener('dragend', handleDragEnd);
+                    block.addEventListener('touchstart', handleTouchStart, { passive: false });
+                });
+            }
+            
+            function handleDragStart(e) {
+                draggedItem = this;
+                e.dataTransfer.setData('text/plain', this.dataset.subject);
+                setTimeout(() => this.classList.add('dragging'), 0);
+            }
+
+            function handleDragEnd(e) {
+                if (draggedItem) draggedItem.classList.remove('dragging');
+                draggedItem = null;
+            }
+            
+            function addDropListenersToDays() {
+                document.querySelectorAll('.day-column').forEach(col => {
+                    col.addEventListener('dragover', e => { e.preventDefault(); this.classList.add('drag-over'); });
+                    col.addEventListener('dragleave', e => this.classList.remove('drag-over'));
+                    col.addEventListener('drop', handleDrop);
+                });
+            }
+
+            function handleDrop(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+                const dropTargetDay = this.dataset.day;
+
+                const subject = draggedItem.dataset.subject;
+
+                if (subject === 'Activity') {
+                    const newTask = {
+                        id: Date.now(), subject: 'Activity', isActivity: true,
+                        activityType: 'Habit', taskText: '',
+                        dayOfWeek: dropTargetDay, weekId: getWeekId(currentDate)
+                    };
+                    addTask(newTask);
+                } else if (draggedItem.classList.contains('subject-block')) {
+                    const newTask = {
+                        id: Date.now(), subject: subject, isActivity: false,
+                        taskText: '', dayOfWeek: dropTargetDay, weekId: getWeekId(currentDate)
+                    };
+                    addTask(newTask);
+                } else if (draggedItem.classList.contains('task-block')) {
+                    const taskId = parseInt(draggedItem.dataset.id);
+                    updateTaskDay(taskId, dropTargetDay);
+                }
+            }
+
+            let touchGhost;
+            function handleTouchStart(e) {
+                draggedItem = e.target;
+                touchGhost = draggedItem.cloneNode(true);
+                Object.assign(touchGhost.style, {
+                    position: 'absolute', opacity: '0.7', pointerEvents: 'none',
+                    zIndex: '100', width: `${draggedItem.offsetWidth}px`
+                });
+                document.body.appendChild(touchGhost);
+                moveGhost(e.touches[0]);
+                document.addEventListener('touchmove', handleTouchMove, { passive: false });
+                document.addEventListener('touchend', handleTouchEnd);
+            }
+            
+            function handleTouchMove(e) {
+                e.preventDefault();
+                if (!touchGhost) return;
+                moveGhost(e.touches[0]);
+                document.querySelectorAll('.day-column.drag-over').forEach(c => c.classList.remove('drag-over'));
+                const dropTarget = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+                const dayColumn = dropTarget?.closest('.day-column');
+                if (dayColumn) dayColumn.classList.add('drag-over');
+            }
+
+            function handleTouchEnd(e) {
+                if (!touchGhost) return;
+                document.querySelectorAll('.day-column.drag-over').forEach(c => c.classList.remove('drag-over'));
+                const dropTarget = document.elementFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+                const dayColumn = dropTarget?.closest('.day-column');
+                if(dayColumn) handleDrop.call(dayColumn, e);
+                
+                document.body.removeChild(touchGhost);
+                touchGhost = null;
+                draggedItem = null;
+                document.removeEventListener('touchmove', handleTouchMove);
+                document.removeEventListener('touchend', handleTouchEnd);
+            }
+
+            function moveGhost(touch) {
+                touchGhost.style.left = `${touch.pageX - touchGhost.offsetWidth / 2}px`;
+                touchGhost.style.top = `${touch.pageY - touchGhost.offsetHeight / 2}px`;
+            }
+
+            // --- EXAM COUNTDOWN ---
+            function initExamCountdown() {
+                const savedDate = localStorage.getItem(EXAM_DATE_KEY);
+                if (savedDate) {
+                    examDateInput.value = savedDate;
+                }
+                updateCountdown();
+                examDateInput.addEventListener('change', () => {
+                    localStorage.setItem(EXAM_DATE_KEY, examDateInput.value);
+                    updateCountdown();
+                });
+            }
+
+            function updateCountdown() {
+                const examDateStr = examDateInput.value;
+                if (!examDateStr) {
+                    countdownDisplay.textContent = 'Set a date!';
+                    return;
+                }
+                const examDate = new Date(examDateStr + 'T00:00:00');
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const diffTime = examDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays < 0) countdownDisplay.textContent = 'Exam has passed!';
+                else if (diffDays === 0) countdownDisplay.textContent = 'Exam is TODAY!';
+                else if (diffDays === 1) countdownDisplay.textContent = '1 Day Left!';
+                else countdownDisplay.textContent = `${diffDays} Days Left!`;
+            }
+
+
+            // --- TASK INTERACTIONS (Modal) ---
+            function addTaskInteractionListeners(taskEl) {
+                let doubleTap = false;
+                taskEl.addEventListener('touchstart', (e) => {
+                    if(doubleTap){ clearTimeout(longPressTimer); openTaskModal(taskEl.dataset.id); doubleTap = false; return; }
+                    doubleTap = true;
+                    setTimeout(() => { doubleTap = false; }, 300);
+                    longPressTimer = setTimeout(() => openTaskModal(taskEl.dataset.id), 500);
+                });
+                taskEl.addEventListener('touchend', () => clearTimeout(longPressTimer));
+                taskEl.addEventListener('touchmove', () => clearTimeout(longPressTimer));
+                taskEl.addEventListener('dblclick', () => openTaskModal(taskEl.dataset.id));
+                taskEl.addEventListener('dragstart', handleDragStart);
+                taskEl.addEventListener('dragend', handleDragEnd);
+            }
+
+            function openTaskModal(taskId) {
+                getTaskById(parseInt(taskId)).then(task => {
+                    if (!task) return;
+                    modalTitle.textContent = `Edit ${task.subject} Task`;
+                    taskEditInput.value = task.taskText;
+                    
+                    if (task.isActivity) {
+                        activityTypeSelector.style.display = 'block';
+                        activityTypeDropdown.value = task.activityType;
+                    } else {
+                        activityTypeSelector.style.display = 'none';
+                    }
+
+                    taskModal.classList.add('visible');
+                    saveTaskBtn.dataset.id = task.id;
+                    duplicateTaskBtn.dataset.id = task.id;
+                    deleteTaskBtn.dataset.id = task.id;
+                });
+            }
+            
+            function closeModal() {
+                taskModal.classList.remove('visible');
+            }
+
+            // --- CRUD Operations ---
+            function getTaskById(id) {
+                return new Promise(resolve => {
+                    db.transaction('tasks').objectStore('tasks').get(id).onsuccess = e => resolve(e.target.result);
+                });
+            }
+            function getTasksForWeek(weekId) {
+                return new Promise(resolve => {
+                    db.transaction('tasks').objectStore('tasks').index('weekId').getAll(weekId).onsuccess = e => resolve(e.target.result);
+                });
+            }
+            function runDBTransaction(action) {
+                const transaction = db.transaction(['tasks'], 'readwrite');
+                action(transaction.objectStore('tasks'));
+                transaction.oncomplete = () => renderWeek(currentDate);
+            }
+            
+            function addTask(task) { runDBTransaction(store => store.add(task)); showToast('Task added!'); }
+            function updateTaskDay(taskId, newDay) {
+                runDBTransaction(store => store.get(taskId).onsuccess = e => {
+                    const task = e.target.result;
+                    task.dayOfWeek = newDay;
+                    store.put(task);
+                });
+                showToast('Task moved!');
+            }
+            function saveTaskChanges(taskId) {
+                runDBTransaction(store => store.get(parseInt(taskId)).onsuccess = e => {
+                    const task = e.target.result;
+                    task.taskText = taskEditInput.value;
+                    if (task.isActivity) task.activityType = activityTypeDropdown.value;
+                    store.put(task);
+                });
+                showToast('Task saved!');
+                closeModal();
+            }
+            function duplicateTask(taskId) {
+                getTaskById(parseInt(taskId)).then(task => addTask({ ...task, id: Date.now() }));
+                closeModal();
+            }
+            function deleteTask(taskId) { runDBTransaction(store => store.delete(parseInt(taskId))); showToast('Task deleted!'); closeModal(); }
+            
+            // --- UI Helpers ---
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+            
+            // --- EVENT LISTENERS ---
+            prevWeekBtn.addEventListener('click', () => { currentDate.setDate(currentDate.getDate() - 7); renderWeek(currentDate); });
+            nextWeekBtn.addEventListener('click', () => { currentDate.setDate(currentDate.getDate() + 7); renderWeek(currentDate); });
+            saveTaskBtn.addEventListener('click', (e) => saveTaskChanges(e.target.dataset.id));
+            duplicateTaskBtn.addEventListener('click', (e) => duplicateTask(e.target.dataset.id));
+            deleteTaskBtn.addEventListener('click', (e) => deleteTask(e.target.dataset.id));
+            closeModalBtn.addEventListener('click', closeModal);
+            taskModal.addEventListener('click', (e) => { if(e.target === taskModal) closeModal(); });
+            
+            // --- INITIALIZATION ---
+            initDB();
+            addDragListenersToSubjects();
+        });
+    </script>
+</body>
+</html>
+
